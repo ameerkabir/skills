@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const SEED_PATH = fileURLToPath(new URL("../seed/seed.json", import.meta.url));
 
 // CLI field types the `emdash schema add-field` command can create.
-// Anything else (e.g. `select`) is skipped with a warning: add it in the admin.
+// Anything in neither set is skipped with a warning: add it in the admin.
 const CLI_CREATABLE_TYPES = new Set([
 	"string",
 	"text",
@@ -29,8 +29,8 @@ const CLI_CREATABLE_TYPES = new Set([
 ]);
 
 // Types the CLI's --type validator rejects but the REST fields endpoint
-// accepts. `repeater` also needs `validation.subFields`, which the CLI can't pass.
-const REST_CREATABLE_TYPES = new Set(["repeater"]);
+// accepts. `repeater` and `select` also need `validation`, which the CLI can't pass.
+const REST_CREATABLE_TYPES = new Set(["repeater", "select"]);
 
 function emdash(args) {
 	const url = process.env.EMDASH_URL;
@@ -155,7 +155,7 @@ async function syncFields(collectionSlug, seedFields) {
 		if (!CLI_CREATABLE_TYPES.has(field.type)) {
 			console.warn(
 				`  [manual] field "${collectionSlug}.${field.slug}" has type "${field.type}", ` +
-					"which the emdash CLI can't create (e.g. select) -- add it via the admin UI.",
+					"which this script can't create -- add it via the admin UI.",
 			);
 			continue;
 		}

@@ -5,6 +5,7 @@ import Base from "../../layouts/Base.astro";
 import { resolveSiteIdentity } from "../../utils/site-identity";
 import { getSiteOrigin } from "../../utils/site-url";
 import { localizedHref } from "../../utils/localized-href";
+import { splitParagraphs } from "../../utils/paragraphs";
 
 const locale = Astro.locals.locale;
 const slug = decodeSlug(Astro.params.slug);
@@ -42,6 +43,16 @@ const categories = post.data.terms?.category ?? [];
 		{categories.length > 0 && (
 			<p>{categories.map((c) => <a href={localizedHref(locale, `/category/${c.slug}`)}>{c.label}</a>)}</p>
 		)}
+		{/* Editors sometimes put the whole article in Excerpt. Show it rather than an empty page. */}
+		{!post.data.content?.length && post.data.excerpt?.trim() && (
+			<div {...post.edit.excerpt}>
+				{splitParagraphs(post.data.excerpt).map((text) => <p class="paragraph">{text}</p>)}
+			</div>
+		)}
 		<PortableText value={post.data.content} />
 	</article>
 </Base>
+
+<style>
+	.paragraph { white-space: pre-line; }
+</style>

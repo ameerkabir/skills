@@ -79,7 +79,7 @@ A new site starts in **staging**, which serves `noindex` on every page until it 
 
 ## Logo
 
-The header shows the logo uploaded under **Settings → Logo** in the admin when there is one, otherwise the file at `LOGO_PATH`. With a `logoFile` in the brief, copy it to `public/logo.<ext>` after the overlay, set `LOGO_PATH` to match, and delete the placeholder `public/logo.svg`. Without one, the placeholder badge (initials on the accent colour) ships; list "replace the placeholder logo" on the project board.
+The header shows the logo uploaded under **Settings → Logo** in the admin when there is one, otherwise the file at `LOGO_PATH`. That file is also the favicon until one is uploaded in the admin. With a `logoFile` in the brief, copy it to `public/logo.<ext>` after the overlay, set `LOGO_PATH` to match, and delete the placeholder `public/logo.svg`. Without one, the placeholder badge (initials on the accent colour) ships; list "replace the placeholder logo" on the project board.
 
 ## Page conventions
 
@@ -105,7 +105,7 @@ Staff add an event under **Events**: date, location, text, then `Photos` rows (p
 
 `tests/acceptance.ts` is the single source of truth: `PAGES`, the form endpoints and the sample submissions. Two TypeScript runners read it (Node runs `.ts` directly):
 
-- **`pnpm smoke [url]`** (`scripts/smoke.ts`): every `PAGES` path in every locale returns 200 with the right `<html lang dir>`; an unknown path 404s in the right locale; each form accepts valid input (200) and rejects invalid input (400). Against localhost it submits the forms; against any other URL it is read-only unless given `--write`. CI runs it on the dev server, and read-only on production after each deploy.
+- **`pnpm smoke [url]`** (`scripts/smoke.ts`): every `PAGES` path in every locale returns 200 with the right `<html lang dir>`; an unknown path 404s in the right locale; each form accepts valid input (200) and rejects invalid input (400). Against localhost it submits the forms; against any other URL it is read-only unless given `--write`. CI runs it on the dev server, and read-only on production after each deploy. On a remote URL it skips the pages that only sample content provides (`SAMPLE_PAGES`); add any new sample-only page there.
 - **`pnpm test:e2e`** (Playwright, desktop + mobile): contact notice, register → success page in both locales, browser validation, hero CTA, language switcher round trip, `/ar` links keep their prefix, every menu link resolves.
 
 Test submissions are titled `[test] …`; delete them in the admin. Staff checks the drafts in the admin (Members, Contact messages) by hand once.
