@@ -6,7 +6,9 @@ Each one has cost real debugging time. Check the matching entry before you dig.
 - **`title` is not automatic.** A collection without an explicit `title` field has no title column. Every collection in the seed declares one.
 - **Seed edits don't migrate a live DB.** The seed applies once at setup. On an existing site, use `scripts/sync-schema.mjs` (CI) or the admin's Content Types.
 - **`npx emdash seed` writes to `./data.db`**, a local SQLite file. On a D1 project that is a disconnected database. For a running site use the HTTP CLI instead (`emdash schema create|add-field`, `emdash content create`). Locally, `/_emdash/api/setup/dev-bypass` applies the bundled seed.
-- **The CLI can't create `select` fields.** `sync-schema.mjs` skips them with a warning; add them in the admin.
+- **The CLI can't create `select` fields.** `sync-schema.mjs` creates them (and `repeater`) through the REST API, which needs `EMDASH_TOKEN`.
+- **`sync-schema.mjs` only adds.** Changes to an existing field (required, options, label, type) never reach a live site; make them in the admin.
+- **Don't mark a field added to a live collection `required` in the seed.** Existing entries have no value and may be hard to save. Enforce it in the form's validation.
 - **Reference fields have no admin picker.** They render as a dead textbox. Use a `select` (fixed options) or a `repeater` instead.
 - **`datetime` fields want full ISO.** `YYYY-MM-DD` from `<input type="date">` fails `VALIDATION_ERROR`; the member schema appends `T00:00:00.000Z`.
 
@@ -14,6 +16,15 @@ Each one has cost real debugging time. Check the matching entry before you dig.
 - **Boolean fields come back as `0`/`1`**, not `true`/`false`. Never test with `=== true`; coerce with `!!`.
 - **`ctx.content.create` auto-slugs from `title` and races.** Two same-name submissions at once throw `SLUG_CONFLICT` (500). The site-forms plugin wraps creates in `retryOnSlugConflict`.
 - **Entries created by `ctx.content.create` are drafts.** That suits form submissions, which are reviewed in the admin and never rendered publicly.
+
+## Deploying
+- **Deploying by hand skips the syncs.** `wrangler deploy` ships code that may write fields the live database lacks, and form submissions then fail. Deploy through CI, or run `sync-schema.mjs` and `sync-content.mjs` first.
+- **It's `pnpm run deploy`.** `pnpm deploy` is a different, built-in pnpm command.
+- **The content sync publishes.** Pages and menu links it creates go live before the code deploys, even if the deploy then fails. Have legal or policy wording approved before pushing it.
+- **A feature-branch commit deploys nothing.** CI deploys only on a push to `main`.
+
+## Editors
+- **The article may be in Excerpt, not Content.** The post page falls back to the excerpt.
 
 ## i18n and routing
 - **Keep `routing: "manual"` plus the middleware rewrite.** Prefix-default strategies 404 the admin. Astro's default strategy needs real `src/pages/ar/` copies of every page. The rewrite serves `/ar/x` from `/x`.

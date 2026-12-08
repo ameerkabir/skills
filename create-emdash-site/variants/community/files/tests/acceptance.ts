@@ -22,6 +22,13 @@ export const PAGES = [
 	"/category/events",
 ] as const;
 
+/** Pages that only exist where seed.json's sample content has been loaded. A live site needn't have them. */
+const SAMPLE_PAGES: readonly string[] = ["/services/advice", "/events/community-gathering", "/posts/welcome", "/category/events"];
+
+export function pagesToCheck(includeSamples: boolean): string[] {
+	return PAGES.filter((path) => includeSamples || !SAMPLE_PAGES.includes(path));
+}
+
 export const NOT_FOUND_PATH = "/this-page-does-not-exist";
 
 export const FORM_ENDPOINTS = {

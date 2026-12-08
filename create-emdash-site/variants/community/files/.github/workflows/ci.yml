@@ -55,7 +55,6 @@ jobs:
       contents: read
     env:
       EMDASH_URL: https://%%DOMAIN%%
-      EMDASH_TOKEN: ${{ secrets.EMDASH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -66,7 +65,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Additive schema changes land before the code that uses them.
       - run: node scripts/sync-schema.mjs
+        env:
+          EMDASH_TOKEN: ${{ secrets.EMDASH_TOKEN }}
       - run: node scripts/sync-content.mjs
+        env:
+          EMDASH_TOKEN: ${{ secrets.EMDASH_TOKEN }}
       - run: pnpm run deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

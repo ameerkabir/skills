@@ -65,6 +65,12 @@ test("header shows a logo that loads", async ({ page }) => {
 	expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 });
 
+test("favicon link resolves", async ({ page, request }) => {
+	await page.goto("/");
+	const href = await page.locator('head link[rel="icon"]').first().getAttribute("href");
+	expect((await request.get(href!)).status(), href!).toBe(200);
+});
+
 test("a service card opens its own page", async ({ page }) => {
 	await page.goto("/services");
 	await page.locator(".card__link").first().click();

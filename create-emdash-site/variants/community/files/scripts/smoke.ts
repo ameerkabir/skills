@@ -2,21 +2,21 @@
 // HTTP acceptance check against a running site.
 //
 //   node scripts/smoke.ts                         # this project's dev server, reads + test form submissions
-//   node scripts/smoke.ts https://example.org     # remote: reads only
+//   node scripts/smoke.ts https://example.org     # remote: reads only, skips sample-content pages
 //   node scripts/smoke.ts <url> --write           # remote, also submit the forms (creates [test] rows)
 //
-// Checks every PAGES path in every locale (200, correct lang/dir), the 404
+// Checks every PAGES path (all of them on localhost) in every locale (200, correct lang/dir), the 404
 // page, and (when writing) that both forms accept valid input and reject
 // invalid input. Exits 1 on any failure.
 import {
 	FORM_ENDPOINTS,
 	LOCALES,
 	NOT_FOUND_PATH,
-	PAGES,
 	SAMPLE_CONTACT,
 	SAMPLE_MEMBER,
 	checkHtmlElement,
 	localePath,
+	pagesToCheck,
 } from "../tests/acceptance.ts";
 import { isLocalUrl, resolveBaseUrl } from "../tests/dev-server.ts";
 
@@ -77,7 +77,7 @@ async function post(endpoint: string, body: unknown, expectedStatus: number, lab
 console.log(`Smoke test: ${base}${write ? " (with form submissions)" : " (read-only)"}`);
 
 for (const locale of LOCALES) {
-	for (const path of PAGES) {
+	for (const path of pagesToCheck(isLocalUrl(base))) {
 		await checkPage(path, locale, 200);
 	}
 	await checkPage(NOT_FOUND_PATH, locale, 404);

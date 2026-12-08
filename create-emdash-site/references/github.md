@@ -34,6 +34,8 @@ Create one issue per item below with `gh issue create --repo <owner>/<repo> --ti
 7. Invite staff as EmDash users (Contributor or above). Members never get accounts.
 8. Go live in search: turn off staging, fix the sitemap, verify in Google Search Console. Use the `emdash-seo-launch` skill.
 
+Set secrets with `gh secret set <NAME>` and paste at the prompt, never `--body`, which stays in shell history. Check with `gh secret list` that all three exist before enabling deploys.
+
 ## Secrets list to print
 
 | Secret / variable | Where | Source |

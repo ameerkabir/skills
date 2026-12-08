@@ -75,7 +75,7 @@ const pageCtx = createPublicPageContext({
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		{!siteFavicon && <link rel="icon" href="/favicon.svg" />}
+		{!siteFavicon && <link rel="icon" href="%%LOGO_PATH%%" />}
 		{siteFavicon && <link rel="apple-touch-icon" href={siteFavicon} />}
 		<title>{fullTitle}</title>
 		{pageDescription && <meta name="description" content={pageDescription} />}
