@@ -19,6 +19,7 @@ Each one has cost real debugging time. Check the matching entry before you dig.
 
 ## Deploying
 - **Deploying by hand skips the syncs.** `wrangler deploy` ships code that may write fields the live database lacks, and form submissions then fail. Deploy through CI, or run `sync-schema.mjs` and `sync-content.mjs` first.
+- **Migrate a new D1 before anyone opens the site.** The first visit runs about 100 migrations; Cloudflare can cut that request off, leaving the lock held and every page answering "Database migrations are required". Run `npx emdash migrate --from-config --d1 <db-name>` right after the first deploy (needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`). To recover, get the lock id with `--status`, then add `--take-over-lock <id>`.
 - **It's `pnpm run deploy`.** `pnpm deploy` is a different, built-in pnpm command.
 - **The content sync publishes.** Pages and menu links it creates go live before the code deploys, even if the deploy then fails. Have legal or policy wording approved before pushing it.
 - **A feature-branch commit deploys nothing.** CI deploys only on a push to `main`.
