@@ -1,0 +1,72 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Icon from "../../components/Icon.astro";
+import Base from "../../layouts/Base.astro";
+import { enquiryHref, includedItems } from "../../utils/catalogue";
+import { resolveSiteIdentity } from "../../utils/site-identity";
+import { getSiteOrigin } from "../../utils/site-url";
+import { getUiStrings } from "../../utils/ui-strings";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) {
+	return Astro.rewrite("/404");
+}
+const { entry: service, cacheHint } = await getEmDashEntry("services", slug);
+if (!service) {
+	return Astro.rewrite("/404");
+}
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
+const t = await getUiStrings();
+const { siteTitle } = resolveSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(service, { siteTitle, siteUrl: getSiteOrigin(Astro.url.origin), path: `/services/${slug}` });
+const { data, edit } = service;
+const items = includedItems(data.includes);
+---
+
+<Base title={data.title} description={seo.description ?? data.summary} canonical={seo.canonical} image={seo.ogImage} content={{ collection: "services", id: data.id, slug }}>
+	<article class="wrap page">
+		<p><a href="/services">{t["services.back"] ?? "All services"}</a></p>
+		<div class="layout">
+			<div>
+				<h1 {...edit.title}>{data.title}</h1>
+				{data.summary && <p class="lead" {...edit.summary}>{data.summary}</p>}
+				{data.price_from && <p class="price">{data.price_from}</p>}
+				{data.image && <div {...edit.image}><Image image={data.image} /></div>}
+				<div class="prose"><PortableText value={data.content} /></div>
+				<div class="actions">
+					<a class="btn btn--primary" href={enquiryHref(data.title)}>{t["services.enquire"] ?? "Ask about this"}</a>
+					{data.link_label && data.link_url && <a class="btn btn--outline" href={data.link_url}>{data.link_label}</a>}
+				</div>
+			</div>
+			{items.length > 0 ? (
+				<section class="includes">
+					<h2>{data.includes_heading || (t["services.includes"] ?? "What we do")}</h2>
+					<ul>
+						{items.map((row) => <li><span>{row.item}</span>{row.price && <strong>{row.price}</strong>}</li>)}
+					</ul>
+				</section>
+			) : !data.image && (
+				<div class="figure"><Icon name={data.icon} size={140} /></div>
+			)}
+		</div>
+	</article>
+</Base>
+
+<style>
+	.layout { display: grid; gap: 2.5rem; }
+	.price { font-weight: 700; font-size: 1.25rem; }
+	.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+	.includes { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; align-self: start; }
+	.includes h2 { font-size: 1.375rem; margin-bottom: 0.25rem; }
+	.includes ul { list-style: none; margin: 0; padding: 0; }
+	.includes li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+	.includes li:last-child { border: 0; }
+	.includes strong { white-space: nowrap; }
+	.figure { display: grid; place-items: center; min-height: 240px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); }
+	@media (min-width: 900px) {
+		.layout { grid-template-columns: 1.2fr 1fr; gap: 4rem; }
+	}
+</style>

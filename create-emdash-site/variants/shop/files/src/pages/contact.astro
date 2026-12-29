@@ -1,0 +1,95 @@
+---
+import { getEmDashCollection, getEmDashEntry } from "emdash";
+import { PortableText } from "emdash/ui";
+import ShopInfo from "../components/ShopInfo.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import Base from "../layouts/Base.astro";
+import { contactTopics } from "../utils/catalogue";
+import { shopDetails } from "../utils/shop-details";
+import { getUiStrings } from "../utils/ui-strings";
+
+// Heading and intro: the `pages` entry `contact`. Phone, address, hours and
+// social links: Shop details. Form labels: ui_strings `contact.*`.
+const [t, pageResult, detailsResult, serviceResult] = await Promise.all([
+	getUiStrings(),
+	getEmDashEntry("pages", "contact"),
+	getEmDashEntry("shop_details", "shop"),
+	getEmDashCollection("services", { orderBy: { sort_order: "asc" } }),
+]);
+if (Astro.cache?.enabled) {
+	for (const { cacheHint } of [pageResult, detailsResult, serviceResult]) {
+		Astro.cache.set(cacheHint);
+	}
+}
+const page = pageResult.entry;
+const details = shopDetails(detailsResult.entry?.data);
+const topics = contactTopics(
+	serviceResult.entries.map((service) => service.data.title),
+	t["contact.topic_other"] ?? "Something else",
+	Astro.url.searchParams.get("about"),
+);
+const title = page?.data.title ?? "Contact us";
+---
+
+<Base title={title} content={page ? { collection: "pages", id: page.data.id, slug: "contact" } : undefined}>
+	<div class="wrap page">
+		<h1 {...page?.edit.title}>{title}</h1>
+		{page && <div class="lead"><PortableText value={page.data.content} /></div>}
+		<div class="layout">
+			<section>
+				<h2>{t["contact.form_heading"] ?? "Send us a message"}</h2>
+				<form
+					class="form"
+					method="post"
+					data-endpoint="/_emdash/api/plugins/site-forms/contact"
+					data-msg-ok={t["contact.success"] ?? "Thanks, we've got your message. We'll get back to you soon."}
+					data-msg-error={t["contact.error"] ?? "Your message wasn't sent. Check the form and try again, or call us."}
+					data-msg-rate-limited={t["contact.rate_limited"] ?? "You've sent several messages already. Try again in an hour, or call us."}
+				>
+					<label>{t["contact.name"] ?? "Your name"}<input name="name" required maxlength="200" autocomplete="name" /></label>
+					<label>{t["contact.email"] ?? "Email"}<input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
+					<label>{t["contact.phone"] ?? "Phone (optional)"}<input name="phone" type="tel" maxlength="50" autocomplete="tel" /></label>
+					<label>
+						{t["contact.topic"] ?? "What's it about?"}
+						<select name="topic">
+							<option value="">{t["contact.topic_choose"] ?? "Choose one"}</option>
+							{topics.options.map((option) => <option value={option} selected={option === topics.selected}>{option}</option>)}
+						</select>
+					</label>
+					<label>{t["contact.device"] ?? "Make and model (optional)"}<input name="device" maxlength="200" /></label>
+					<label>{t["contact.message"] ?? "Message"}<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+					<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+					<div data-notice hidden role="status"></div>
+					<button type="submit" class="btn btn--dark">{t["contact.submit"] ?? "Send message"}</button>
+					<p class="privacy">{t["contact.privacy"] ?? "We only use your details to answer your message."} <a href="/privacy">{t["contact.privacy_link"] ?? "Privacy"}</a></p>
+				</form>
+			</section>
+			<aside>
+				<ShopInfo details={details} t={t} />
+				{details.social.length > 0 && (
+					<div class="follow">
+						<h3>{t["contact.follow"] ?? "Follow us"}</h3>
+						<SocialLinks links={details.social} />
+					</div>
+				)}
+			</aside>
+		</div>
+	</div>
+</Base>
+
+<script>
+	import "../scripts/form-submit";
+</script>
+
+<style>
+	.layout { display: grid; gap: 3rem; margin-top: 2rem; }
+	h2 { font-size: 1.5rem; }
+	.privacy { color: var(--muted); font-size: 0.9375rem; margin: 0; }
+	aside { align-self: start; display: grid; gap: 2rem; }
+	.form .btn { justify-self: start; }
+	@media (min-width: 900px) {
+		.layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 5rem; }
+		aside { padding: 2rem; background: var(--surface); border-radius: var(--radius); }
+		aside :global(.info) { grid-template-columns: 1fr; }
+	}
+</style>

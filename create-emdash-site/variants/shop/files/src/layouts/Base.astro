@@ -1,0 +1,187 @@
+---
+import { Font } from "astro:assets";
+import { getEmDashCollection, getEmDashEntry, getMenu, getSiteSettings } from "emdash";
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd, Image } from "emdash/ui";
+import { createPublicPageContext } from "emdash/page";
+import Icon from "../components/Icon.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import { livePromotions } from "../utils/promotions";
+import { canonicalUrl, jsonLd, localBusiness } from "../utils/seo";
+import { shopDetails } from "../utils/shop-details";
+import { resolveSiteIdentity } from "../utils/site-identity";
+import { getSiteOrigin } from "../utils/site-url";
+import { getUiStrings } from "../utils/ui-strings";
+import "../styles/theme.css";
+
+interface Props {
+	title: string;
+	description?: string | null;
+	image?: string | null;
+	canonical?: string | null;
+	/** Keep this page out of search results (404). */
+	noindex?: boolean;
+	/** Set on pages that render one CMS entry, for EmDash's SEO panel and visual editing. */
+	content?: { collection: string; id: string; slug?: string | null };
+}
+
+const { title, description, image, canonical: canonicalProp, noindex = false, content } = Astro.props;
+const [settings, t, menu, footerMenu, detailsResult, promoResult] = await Promise.all([
+	getSiteSettings(),
+	getUiStrings(),
+	getMenu("primary"),
+	getMenu("footer"),
+	getEmDashEntry("shop_details", "shop"),
+	getEmDashCollection("promotions", { orderBy: { sort_order: "asc" } }),
+]);
+const { siteTitle, siteTagline, siteLogo, siteFavicon } = resolveSiteIdentity(settings);
+const details = shopDetails(detailsResult.entry?.data);
+const logoDark = detailsResult.entry?.data.logo_dark;
+const bars = livePromotions(promoResult.entries.map((entry) => entry.data)).filter((promo) => promo.placement === "bar");
+
+const fullTitle = title === siteTitle ? (siteTagline ? `${title} — ${siteTagline}` : title) : `${title} — ${siteTitle}`;
+const pageDescription = description || siteTagline;
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isCurrent = (url: string) => (url === "/" ? path === "/" : path === url || path.startsWith(`${url}/`));
+
+const origin = getSiteOrigin(Astro.url.origin);
+const canonical = noindex ? null : (canonicalProp ?? canonicalUrl(origin, path));
+const shareImage = new URL(image ?? siteLogo?.url ?? "/logo.png", origin).href;
+const business = path === "/"
+	? localBusiness({ origin, name: siteTitle, description: siteTagline, logoUrl: new URL(siteLogo?.url ?? "/logo.png", origin).href, details })
+	: null;
+
+const pageCtx = createPublicPageContext({
+	Astro,
+	kind: content ? "content" : "custom",
+	pageType: "website",
+	title: fullTitle,
+	pageTitle: title,
+	description: pageDescription,
+	canonical,
+	image: shareImage,
+	content,
+	seo: noindex ? { robots: "noindex, follow" } : undefined,
+	siteName: siteTitle,
+});
+---
+
+<!doctype html>
+<html lang="%%LOCALE%%">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="%%INK%%" />
+		{!siteFavicon && <link rel="icon" href="/mark.svg" type="image/svg+xml" />}
+		<title>{fullTitle}</title>
+		<meta name="description" content={pageDescription} />
+		{business && <script is:inline type="application/ld+json" set:html={jsonLd(business)} />}
+		<Font cssVariable="--font-display" preload />
+		<Font cssVariable="--font-body" preload />
+		<EmDashHead page={pageCtx} />
+	</head>
+	<body>
+		<EmDashBodyStart page={pageCtx} />
+		<a class="skip" href="#main">{t["nav.skip"] ?? "Skip to content"}</a>
+		{bars.map((promo) => (
+			<p class={`promo-bar promo-bar--${promo.style}`}>
+				<strong>{promo.title}</strong>
+				{promo.text && <span>{promo.text}</span>}
+				{promo.buttonLabel && promo.buttonUrl && <a href={promo.buttonUrl}>{promo.buttonLabel}</a>}
+			</p>
+		))}
+		<header class="header">
+			<div class="wrap header__inner">
+				{/* A logo uploaded under Settings wins; otherwise the bundled file in public/. */}
+				<a href="/" class="header__brand"><img src={siteLogo?.url ?? "/logo.svg"} alt={siteTitle} class="header__logo" /></a>
+				<nav id="site-menu" class="nav" popover aria-label={t["nav.menu"] ?? "Menu"}>
+					{menu?.items.map((item) => (
+						<a href={item.url} target={item.target} rel={item.target === "_blank" ? "noopener noreferrer" : undefined} aria-current={isCurrent(item.url) ? "page" : undefined}>{item.label}</a>
+					))}
+				</nav>
+				{details.phoneHref && (
+					<a class="btn btn--primary header__call" href={details.phoneHref} aria-label={`${t["nav.call"] ?? "Call"} ${details.phone}`}>
+						<Icon name="call" size={20} /><span>{details.phone}</span>
+					</a>
+				)}
+				<button type="button" class="nav-toggle" popovertarget="site-menu">{t["nav.menu"] ?? "Menu"}</button>
+			</div>
+		</header>
+
+		<main id="main">
+			<slot />
+		</main>
+
+		<footer class="footer">
+			<div class="wrap footer__inner">
+				<div class="footer__brand">
+					{/* The logo for dark backgrounds is under Shop details; otherwise the bundled file. */}
+					{logoDark ? <Image image={logoDark} alt={siteTitle} class="footer__logo" /> : <img src="/logo-dark.svg" alt={siteTitle} class="footer__logo" loading="lazy" />}
+					<p>{siteTagline}</p>
+					<SocialLinks links={details.social} />
+				</div>
+				{footerMenu?.items.length ? (
+					<nav class="footer__nav" aria-label={t["footer.nav"] ?? "Footer"}>
+						{footerMenu.items.map((item) => <a href={item.url} target={item.target}>{item.label}</a>)}
+					</nav>
+				) : null}
+				<div class="footer__contact">
+					{details.phoneHref && <a href={details.phoneHref}>{details.phone}</a>}
+					{details.email && <a href={`mailto:${details.email}`}>{details.email}</a>}
+					{details.addressLines.length > 0 && <address>{details.addressLines.join(", ")}</address>}
+				</div>
+				<p class="footer__small">
+					© {new Date().getFullYear()} {siteTitle}
+					{/* Builder credit: delete the ui_strings row "footer.credit" to remove it. */}
+					{t["footer.credit"] && <span class="footer__credit">{t["footer.credit"]}</span>}
+				</p>
+			</div>
+		</footer>
+		<EmDashBodyEnd page={pageCtx} />
+	</body>
+</html>
+
+<style>
+	.skip { position: absolute; left: -9999px; }
+	.skip:focus { left: 0.5rem; top: 0.5rem; z-index: 20; padding: 0.75rem 1rem; background: var(--paper); }
+
+	.promo-bar { margin: 0; padding: 0.5rem var(--gutter); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 0.75rem; font-size: 0.9375rem; text-align: center; }
+	.promo-bar a { font-weight: 700; }
+	.promo-bar--accent { background: var(--accent); color: var(--on-accent); }
+	.promo-bar--dark { background: var(--ink); color: var(--on-ink); }
+	.promo-bar--light { background: var(--surface); }
+
+	.header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
+	.header__inner { display: flex; align-items: center; gap: 0.75rem; min-height: 72px; }
+	.header__brand { margin-right: auto; display: block; }
+	.header__logo { display: block; height: 40px; width: auto; max-width: min(46vw, 220px); object-fit: contain; object-position: left; }
+	.header__call { white-space: nowrap; min-height: 2.75rem; padding-inline: 1rem; }
+	.nav-toggle { min-height: 2.75rem; padding: 0 0.875rem; font: inherit; font-weight: 650; color: inherit; background: none; border: 2px solid var(--ink); border-radius: var(--radius); cursor: pointer; }
+	.nav a { padding: 0.5rem 0.75rem; text-decoration: none; font-weight: 550; border-radius: 4px; }
+	.nav a:hover { background: var(--surface); }
+	.nav a[aria-current] { box-shadow: inset 0 -3px var(--accent); border-radius: 0; }
+
+	/* Small screens: the menu is a Popover API panel, so it needs no script. */
+	.nav:popover-open { display: grid; position: fixed; inset: 0 0 auto auto; margin: 0.75rem; width: min(18rem, calc(100vw - 1.5rem)); padding: 0.75rem; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: inherit; }
+	.nav::backdrop { background: rgb(0 0 0 / 0.45); }
+	.nav:popover-open a { padding: 0.75rem; font-size: 1.125rem; }
+	@media (max-width: 560px) {
+		.header__call { width: 2.75rem; padding: 0; }
+		.header__call span { display: none; }
+	}
+	@media (min-width: 940px) {
+		.nav-toggle { display: none; }
+		.nav, .nav:popover-open { display: flex; position: static; margin: 0; width: auto; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
+		.nav:popover-open a { padding: 0.5rem 0.75rem; font-size: inherit; }
+	}
+
+	.footer { background: var(--ink); color: var(--on-ink); }
+	.footer__inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 2rem 3rem; padding-block: 3rem 1.5rem; }
+	.footer :global(.footer__logo) { height: 44px; width: auto; max-width: 220px; object-fit: contain; object-position: left; display: block; margin-bottom: 1rem; }
+	.footer__brand p { color: var(--on-ink-muted); max-width: 34ch; }
+	.footer__nav, .footer__contact { display: grid; align-content: start; justify-items: start; gap: 0.5rem; overflow-wrap: anywhere; }
+	.footer a { text-decoration-color: transparent; }
+	.footer a:hover { text-decoration-color: currentColor; }
+	.footer address { font-style: normal; color: var(--on-ink-muted); }
+	.footer__small { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin: 0; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.18); color: var(--on-ink-muted); font-size: 0.875rem; }
+	.footer :global(:focus-visible) { outline-color: var(--accent); box-shadow: none; }
+</style>

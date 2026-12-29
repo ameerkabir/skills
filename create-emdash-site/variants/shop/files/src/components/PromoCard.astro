@@ -1,0 +1,45 @@
+---
+import { Image } from "emdash/ui";
+import type { Promotion } from "../utils/promotions";
+
+interface Props {
+	promo: Promotion;
+	t: Record<string, string>;
+}
+
+const { promo, t } = Astro.props;
+const ends = promo.endsAt?.toLocaleDateString("%%LOCALE%%", { day: "numeric", month: "long", timeZone: "%%TIMEZONE%%" });
+---
+<article class={`promo promo--${promo.style}`}>
+	{promo.image && <Image image={promo.image as any} class="promo__image" />}
+	<div class="promo__body">
+		{promo.badge && <p class="promo__badge">{promo.badge}</p>}
+		<h3>{promo.title}</h3>
+		{promo.text && <p>{promo.text}</p>}
+		{(promo.buttonLabel && promo.buttonUrl) && <a class="promo__link" href={promo.buttonUrl}>{promo.buttonLabel}</a>}
+		{ends && <p class="promo__ends">{t["promo.ends"] ?? "Offer ends"} {ends}</p>}
+	</div>
+</article>
+
+<style>
+	/* Cut like a coupon: a notch bitten out of each side. */
+	.promo {
+		--notch: 12px;
+		display: flex;
+		flex-direction: column;
+		-webkit-mask: radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+		mask: radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.promo--accent { background: var(--accent); color: var(--on-accent); }
+	.promo--dark { background: var(--ink); color: var(--on-ink); }
+	.promo--light { background: var(--surface); color: var(--ink); }
+	.promo :global(.promo__image) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+	.promo__body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 1.75rem 2rem; }
+	.promo__body p { margin-bottom: 0.75rem; max-width: 44ch; }
+	h3 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.1; margin-bottom: 0.4em; }
+	.promo__badge { font-weight: 700; padding: 0.1rem 0.6rem; border: 2px solid currentColor; border-radius: 4px; }
+	.promo__link { font-weight: 700; margin-top: auto; padding-block: 0.5rem; }
+	.promo .promo__ends { font-size: 0.9375rem; margin: 0.25rem 0 0; }
+</style>

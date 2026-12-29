@@ -1,0 +1,158 @@
+---
+import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
+import { Image } from "emdash/ui";
+import Icon from "../components/Icon.astro";
+import ProductCard from "../components/ProductCard.astro";
+import PromoCard from "../components/PromoCard.astro";
+import ShopInfo from "../components/ShopInfo.astro";
+import Base from "../layouts/Base.astro";
+import { livePromotions } from "../utils/promotions";
+import { shopDetails } from "../utils/shop-details";
+import { resolveSiteIdentity } from "../utils/site-identity";
+import { getUiStrings } from "../utils/ui-strings";
+
+const [settings, t, homeResult, detailsResult, serviceResult, promoResult, productResult] = await Promise.all([
+	getSiteSettings(),
+	getUiStrings(),
+	getEmDashEntry("homepage", "home"),
+	getEmDashEntry("shop_details", "shop"),
+	getEmDashCollection("services", { orderBy: { sort_order: "asc" } }),
+	getEmDashCollection("promotions", { orderBy: { sort_order: "asc" } }),
+	getEmDashCollection("products", { orderBy: { sort_order: "asc" } }),
+]);
+if (Astro.cache?.enabled) {
+	for (const { cacheHint } of [homeResult, detailsResult, serviceResult, promoResult, productResult]) {
+		Astro.cache.set(cacheHint);
+	}
+}
+const { siteTitle, siteTagline } = resolveSiteIdentity(settings);
+const entry = homeResult.entry;
+const home = entry?.data;
+const details = shopDetails(detailsResult.entry?.data);
+const services = serviceResult.entries.filter((service) => !!service.data.on_homepage);
+const products = productResult.entries.filter((product) => !!product.data.on_homepage).slice(0, 8);
+const promos = livePromotions(promoResult.entries.map((e) => e.data)).filter((p) => p.placement === "card");
+const steps = (Array.isArray(home?.steps) ? home.steps : []).filter((step: any) => step?.title);
+const hasInfo = !!(details.phone || details.email || details.addressLines.length || details.hours.length);
+---
+
+<Base title={siteTitle} description={siteTagline}>
+	<section class:list={["hero", { "hero--image": home?.hero_image }]}>
+		{home?.hero_image && <Image image={home.hero_image} class="hero__bg" priority />}
+		<div class="wrap hero__inner">
+			<div class="hero__text">
+				<h1 {...entry?.edit.hero_heading}>{home?.hero_heading ?? siteTitle}</h1>
+				<p {...entry?.edit.hero_body}>{home?.hero_body ?? siteTagline}</p>
+				<div class="hero__actions">
+					{home?.primary_label && home.primary_url && <a class="btn btn--primary" href={home.primary_url}>{home.primary_label}</a>}
+					{home?.secondary_label && home.secondary_url && <a class="btn btn--outline" href={home.secondary_url}>{home.secondary_label}</a>}
+				</div>
+			</div>
+			{services.length > 0 && (
+				<div class="picker">
+					<h2>{home?.picker_heading ?? "What's broken?"}</h2>
+					<ul>
+						{services.map((service) => (
+							<li>
+								<a href={`/services/${service.data.slug ?? service.id}`}>
+									<Icon name={service.data.icon} size={26} />
+									<span class="picker__name">{service.data.title}</span>
+									{service.data.price_from && <span class="picker__price">{service.data.price_from}</span>}
+									<span class="picker__arrow"><Icon name="arrow" size={20} /></span>
+								</a>
+							</li>
+						))}
+					</ul>
+					<a class="picker__all" href="/services">{t["home.all_services"] ?? "See all services"}</a>
+				</div>
+			)}
+		</div>
+	</section>
+
+	{promos.length > 0 && (
+		<section class="section promos" id="offers">
+			<div class="wrap">
+				<h2>{home?.promotions_heading ?? "Offers"}</h2>
+				<div class="promos__grid">
+					{promos.map((promo) => <PromoCard promo={promo} t={t} />)}
+				</div>
+			</div>
+		</section>
+	)}
+
+	{products.length > 0 && (
+		<section class="section products">
+			<div class="wrap">
+				<div class="section-head">
+					<h2>{home?.products_heading ?? "In the shop"}</h2>
+					<a href="/shop">{t["home.all_products"] ?? "See everything in the shop"}</a>
+				</div>
+				<div class="product-grid">
+					{products.map((product) => <ProductCard product={product} t={t} />)}
+				</div>
+			</div>
+		</section>
+	)}
+
+	{steps.length > 0 && (
+		<section class="section steps">
+			<div class="wrap">
+				<h2>{home?.steps_heading ?? "How it works"}</h2>
+				<ol>
+					{steps.map((step: any) => (
+						<li>
+							<h3>{step.title}</h3>
+							{step.text && <p>{step.text}</p>}
+						</li>
+					))}
+				</ol>
+			</div>
+		</section>
+	)}
+
+	{hasInfo && (
+		<section class="section">
+			<div class="wrap">
+				<h2>{home?.visit_heading ?? "Visit the shop"}</h2>
+				<ShopInfo details={details} t={t} />
+			</div>
+		</section>
+	)}
+</Base>
+
+<style>
+	.hero { position: relative; background: var(--ink); color: var(--on-ink); overflow: hidden; }
+	.hero :global(.hero__bg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; }
+	.hero__inner { position: relative; display: grid; gap: 2.5rem; padding-block: clamp(2.5rem, 7vw, 5.5rem); }
+	.hero h1 { font-size: clamp(2.75rem, 8vw, 5.25rem); line-height: 0.98; letter-spacing: -0.035em; margin-bottom: 0.35em; }
+	.hero__text > p { font-size: 1.25rem; color: var(--on-ink-muted); max-width: 40ch; margin-bottom: 1.75rem; }
+	.hero--image .hero__text > p { color: var(--on-ink); }
+	.hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+	.hero :global(.btn:focus-visible) { outline-color: var(--accent); box-shadow: none; }
+
+	.picker { background: var(--paper); color: var(--ink); border-radius: var(--radius); padding: 1.5rem 1.5rem 1.25rem; align-self: center; }
+	.picker h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+	.picker ul { list-style: none; margin: 0 0 1rem; padding: 0; }
+	.picker li { border-bottom: 1px solid var(--line); }
+	.picker li a { display: flex; align-items: center; gap: 0.875rem; min-height: 3.5rem; padding: 0.625rem 0.5rem; margin-inline: -0.5rem; text-decoration: none; border-radius: 4px; }
+	.picker li a:hover { background: var(--accent); color: var(--on-accent); }
+	.picker li :global(svg) { flex: none; display: block; }
+	.picker__name { font-weight: 650; font-size: 1.125rem; line-height: 1.25; }
+	.picker__price { margin-left: auto; font-size: 0.9375rem; white-space: nowrap; }
+	.picker__arrow { margin-left: auto; }
+	.picker__price + .picker__arrow { margin-left: 0; }
+	.picker__all { font-weight: 650; }
+
+	.promos { padding-bottom: 0; }
+	.promos__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; }
+
+	.steps { background: var(--surface); }
+	.steps ol { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 2rem 3rem; margin: 0; padding: 0; }
+	.steps li { counter-increment: step; }
+	.steps li::before { content: counter(step); display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 2.25rem; width: 2.25rem; text-align: center; margin-bottom: 0.875rem; background: var(--accent); color: var(--on-accent); border-radius: 4px; }
+	.steps p { margin: 0; max-width: 36ch; }
+
+	@media (min-width: 900px) {
+		.hero__inner { grid-template-columns: 1.15fr 1fr; gap: 4rem; align-items: center; }
+	}
+</style>

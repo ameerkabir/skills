@@ -1,0 +1,36 @@
+---
+// Shared by /shop and /shop/category/[slug].
+import { getEmDashCollection, getTaxonomyTerms } from "emdash";
+import ProductCard from "./ProductCard.astro";
+
+interface Props {
+	t: Record<string, string>;
+	/** Category slug, or undefined for everything. */
+	category?: string;
+}
+
+const { t, category } = Astro.props;
+const [terms, { entries: products, cacheHint }] = await Promise.all([
+	getTaxonomyTerms("product_category"),
+	getEmDashCollection("products", { orderBy: { sort_order: "asc" }, ...(category ? { where: { product_category: category } } : {}) }),
+]);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
+---
+{terms.length > 0 && (
+	<nav class="filters" aria-label={t["shop.categories"] ?? "Categories"}>
+		<a href="/shop" aria-current={category ? undefined : "page"}>{t["shop.all"] ?? "Everything"}</a>
+		{terms.map((term) => <a href={`/shop/category/${term.slug}`} aria-current={term.slug === category ? "page" : undefined}>{term.label}</a>)}
+	</nav>
+)}
+{products.length > 0
+	? <div class="product-grid">{products.map((product) => <ProductCard product={product} t={t} heading="h2" />)}</div>
+	: <p class="lead">{t["shop.empty"] ?? "Nothing listed here right now. Contact us and we'll tell you what's in the shop."} <a href="/contact">{t["shop.empty_link"] ?? "Contact us"}</a></p>}
+
+<style>
+	.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 2rem; }
+	.filters a { padding: 0.5rem 1rem; border: 1.5px solid var(--line); border-radius: var(--radius); font-weight: 600; text-decoration: none; }
+	.filters a:hover { border-color: var(--ink); }
+	.filters a[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+</style>

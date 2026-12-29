@@ -1,0 +1,23 @@
+{
+  "variant": "shop",
+  "logoFile": null,
+  "github": { "repo": "we-fix-phones", "visibility": "private" },
+  "tokens": {
+    "PROJECT_NAME": "we-fix-phones",
+    "SITE_NAME": "We Fix Phones",
+    "TAGLINE": "Phone, laptop and TV repairs",
+    "DOMAIN": "example.com",
+    "EMAIL_FROM": "noreply@example.com",
+    "CONTACT_TO": "hello@example.com",
+    "INK": "#14171F",
+    "ACCENT": "#FFD21F",
+    "ON_ACCENT": "#14171F",
+    "LOGO_INITIALS": "WF",
+    "LOCALE": "en-GB",
+    "TIMEZONE": "Europe/London",
+    "CURRENCY": "GBP",
+    "SCHEMA_TYPE": "MobilePhoneStore",
+    "CREDIT": "Crafted by Ameer",
+    "EMDASH_VERSION": "1.8.0"
+  }
+}

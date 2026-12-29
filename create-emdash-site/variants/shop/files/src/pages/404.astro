@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import { getUiStrings } from "../utils/ui-strings";
+
+const t = await getUiStrings();
+const title = t["404.heading"] ?? "Page not found";
+---
+
+<Base title={title} noindex>
+	<div class="wrap page">
+		<h1>{title}</h1>
+		<p class="lead">{t["404.body"] ?? "This page has moved or never existed."}</p>
+		<a href="/" class="btn btn--dark">{t["404.home"] ?? "Go to the homepage"}</a>
+	</div>
+</Base>

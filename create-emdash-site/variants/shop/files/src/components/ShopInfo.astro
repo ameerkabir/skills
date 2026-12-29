@@ -1,0 +1,52 @@
+---
+import type { ShopDetails } from "../utils/shop-details";
+
+interface Props {
+	details: ShopDetails;
+	t: Record<string, string>;
+}
+
+const { details, t } = Astro.props;
+const { phone, phoneHref, whatsappHref, email, addressLines, mapUrl, hours } = details;
+---
+<div class="info">
+	{(phoneHref || whatsappHref || email) && (
+		<div>
+			<h3>{t["info.contact"] ?? "Call or message"}</h3>
+			<ul>
+				{phoneHref && <li><a class="info__phone" href={phoneHref}>{phone}</a></li>}
+				{whatsappHref && <li><a href={whatsappHref} target="_blank" rel="noopener">{t["info.whatsapp"] ?? "Message us on WhatsApp"}</a></li>}
+				{email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+			</ul>
+		</div>
+	)}
+	{addressLines.length > 0 && (
+		<div>
+			<h3>{t["info.address"] ?? "Find us"}</h3>
+			<address>{addressLines.map((line) => <span>{line}</span>)}</address>
+			{mapUrl && <a href={mapUrl} target="_blank" rel="noopener">{t["info.directions"] ?? "Get directions"}</a>}
+		</div>
+	)}
+	{hours.length > 0 && (
+		<div>
+			<h3>{t["info.hours"] ?? "Opening hours"}</h3>
+			<dl>
+				{hours.map((row) => <div><dt>{row.days}</dt><dd>{row.hours}</dd></div>)}
+			</dl>
+		</div>
+	)}
+</div>
+
+<style>
+	.info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 2rem 3rem; }
+	h3 { margin-bottom: 0.6em; }
+	ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; overflow-wrap: anywhere; }
+	.info__phone { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; text-decoration: none; }
+	.info__phone:hover { text-decoration: underline; }
+	address { font-style: normal; margin-bottom: 0.35rem; }
+	address span { display: block; }
+	dl { margin: 0; display: grid; gap: 0.35rem; }
+	dl div { display: flex; justify-content: space-between; gap: 1rem; max-width: 20rem; }
+	dt { font-weight: 550; }
+	dd { margin: 0; font-variant-numeric: tabular-nums; }
+</style>

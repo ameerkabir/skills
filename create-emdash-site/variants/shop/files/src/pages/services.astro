@@ -1,0 +1,63 @@
+---
+import { getEmDashCollection } from "emdash";
+import Icon from "../components/Icon.astro";
+import Base from "../layouts/Base.astro";
+import { type ServiceGroup, groupServices } from "../utils/catalogue";
+import { getUiStrings } from "../utils/ui-strings";
+
+const t = await getUiStrings();
+const { entries, cacheHint } = await getEmDashCollection("services", { orderBy: { sort_order: "asc" } });
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
+const sections = groupServices(entries);
+const headings: Record<ServiceGroup, string> = {
+	repair: t["services.group_repair"] ?? "Repairs",
+	trade: t["services.group_trade"] ?? "Buy and sell",
+	accessory: t["services.group_accessory"] ?? "Accessories",
+};
+const title = t["services.heading"] ?? "Services";
+---
+
+<Base title={title} description={t["services.intro"]}>
+	<div class="wrap page">
+		<h1>{title}</h1>
+		{t["services.intro"] && <p class="lead">{t["services.intro"]}</p>}
+		{sections.map(({ group, services }) => (
+			<section class="group">
+				<h2>{headings[group]}</h2>
+				<ul>
+					{services.map((service) => (
+						<li class="service">
+							<Icon name={service.data.icon} size={32} />
+							<div>
+								<h3><a class="service__link" href={`/services/${service.data.slug ?? service.id}`}>{service.data.title}</a></h3>
+								{service.data.summary && <p>{service.data.summary}</p>}
+								{service.data.price_from && <p class="service__price">{service.data.price_from}</p>}
+							</div>
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
+	</div>
+</Base>
+
+<style>
+	.group { display: grid; gap: 0.5rem 3rem; padding-block: 2rem; border-top: 2px solid var(--ink); }
+	.lead + .group { margin-top: 2.5rem; }
+	.group h2 { font-size: 1.625rem; }
+	.group ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0.25rem 2rem; }
+	.service { position: relative; display: flex; gap: 1rem; padding: 1rem; margin-inline: -1rem; border-radius: var(--radius); }
+	.service:hover { background: var(--accent); color: var(--on-accent); }
+	.service :global(svg) { flex: none; }
+	.service h3 { margin: 0.2em 0 0.35em; }
+	.service p { margin: 0; }
+	.service__price { font-weight: 700; }
+	.service__link { text-decoration: none; }
+	.service__link::after { content: ""; position: absolute; inset: 0; }
+	@media (min-width: 900px) {
+		.group { grid-template-columns: 200px 1fr; }
+		.group ul { margin-top: -1rem; }
+	}
+</style>

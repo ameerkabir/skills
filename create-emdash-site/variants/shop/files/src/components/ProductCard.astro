@@ -1,0 +1,40 @@
+---
+import { Image } from "emdash/ui";
+import Icon from "./Icon.astro";
+import { formatPrice } from "../utils/catalogue";
+
+interface Props {
+	product: { id: string; data: Record<string, any> };
+	t: Record<string, string>;
+	heading?: "h2" | "h3";
+}
+
+const { product, t, heading: Heading = "h3" } = Astro.props;
+const { data } = product;
+const price = formatPrice(data.price);
+const soldOut = !!data.sold_out;
+---
+<article class:list={["product", { "product--sold": soldOut }]}>
+	<div class="product__media">
+		{data.image ? <Image image={data.image} /> : <Icon name={data.icon ?? "phone"} size={56} />}
+	</div>
+	<Heading class="product__title"><a href={`/shop/${data.slug ?? product.id}`}>{data.title}</a></Heading>
+	{data.condition && <p class="product__meta">{t[`condition.${data.condition}`] ?? data.condition}</p>}
+	<p class="product__price">{soldOut ? (t["shop.sold_out"] ?? "Sold out") : (price ?? t["shop.ask_price"] ?? "Ask for price")}</p>
+</article>
+
+<style>
+	.product { position: relative; display: flex; flex-direction: column; }
+	.product__media { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 0.875rem; background: var(--surface); border-radius: var(--radius); color: var(--muted); overflow: hidden; }
+	.product__media :global(img) { width: 100%; height: 100%; object-fit: contain; }
+	.product__title { font-size: 1.125rem; margin-bottom: 0.25rem; }
+	.product__title a { text-decoration: none; }
+	.product__title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+	.product:hover .product__title a { text-decoration: underline; text-decoration-thickness: 2px; }
+	.product__title a:focus-visible { outline: none; box-shadow: none; }
+	.product__title a:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 3px; }
+	.product__meta { color: var(--muted); font-size: 0.9375rem; margin: 0; }
+	.product__price { font-weight: 700; margin: 0.25rem 0 0; }
+	.product--sold .product__media { opacity: 0.55; }
+	.product--sold .product__price { color: var(--muted); }
+</style>

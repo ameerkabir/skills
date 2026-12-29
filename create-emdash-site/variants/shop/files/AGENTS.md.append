@@ -1,0 +1,10 @@
+
+## This site (%%SITE_NAME%%)
+
+English shop site built from the `create-emdash-site` shop variant. Architecture: `docs/architecture.md`. The scaffold's posts, categories and tags described above are not used here.
+
+- **Everything a visitor reads is in the CMS.** Don't hardcode copy. Small text goes in `ui_strings`, always read with a fallback: `t["contact.submit"] ?? "Send message"`. `tests/seed.test.ts` fails if a key isn't in the seed.
+- **Build-time facts** (project name, domain, sender address) are in `site.config.ts`.
+- **Contact form:** `plugins/site-forms` validates, rate-limits, saves a `contact_messages` entry, then emails the address in Shop details. An email failure never loses the message.
+- **Schema changes on a live site:** edit `seed/seed.json`; CI's `scripts/sync-schema.mjs` adds what's missing. Seed content and menus never reach an existing database.
+- **Checking a change:** `pnpm lint && pnpm typecheck && pnpm test`, then `pnpm dev:up`, `pnpm smoke` and `pnpm test:e2e`. Add new pages to `PAGES` in `tests/acceptance.ts`. Restart the dev server after editing `plugins/`.

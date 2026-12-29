@@ -1,0 +1,60 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Icon from "../../components/Icon.astro";
+import Base from "../../layouts/Base.astro";
+import { enquiryHref, formatPrice } from "../../utils/catalogue";
+import { resolveSiteIdentity } from "../../utils/site-identity";
+import { getSiteOrigin } from "../../utils/site-url";
+import { getUiStrings } from "../../utils/ui-strings";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) {
+	return Astro.rewrite("/404");
+}
+const { entry: product, cacheHint } = await getEmDashEntry("products", slug);
+if (!product) {
+	return Astro.rewrite("/404");
+}
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
+const t = await getUiStrings();
+const { siteTitle } = resolveSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(product, { siteTitle, siteUrl: getSiteOrigin(Astro.url.origin), path: `/shop/${slug}` });
+const { data, edit } = product;
+const price = data.sold_out ? (t["shop.sold_out"] ?? "Sold out") : (formatPrice(data.price) ?? t["shop.ask_price"] ?? "Ask for price");
+---
+
+<Base title={data.title} description={seo.description ?? data.summary} canonical={seo.canonical} image={seo.ogImage} content={{ collection: "products", id: data.id, slug }}>
+	<article class="wrap page">
+		<p><a href="/shop">{t["shop.back"] ?? "Back to the shop"}</a></p>
+		<div class="layout">
+			<div class="media" {...edit.image}>
+				{data.image ? <Image image={data.image} priority /> : <Icon name={data.icon} size={120} />}
+			</div>
+			<div>
+				<h1 {...edit.title}>{data.title}</h1>
+				<p class="price">{price}</p>
+				{data.condition && <p>{t["shop.condition"] ?? "Condition:"} {t[`condition.${data.condition}`] ?? data.condition}</p>}
+				{data.summary && <p {...edit.summary}>{data.summary}</p>}
+				<div class="prose"><PortableText value={data.content} /></div>
+				<a class="btn btn--primary" href={enquiryHref(data.title)}>{t["shop.enquire"] ?? "Ask about this"}</a>
+				<p class="note">{t["shop.note"] ?? "We don't take payment online. Send us a message or visit the shop to buy."}</p>
+			</div>
+		</div>
+	</article>
+</Base>
+
+<style>
+	.layout { display: grid; gap: 2rem; }
+	.media { display: grid; place-items: center; aspect-ratio: 1; max-height: 520px; width: 100%; background: var(--surface); color: var(--muted); border-radius: var(--radius); overflow: hidden; }
+	.media :global(img) { width: 100%; height: 100%; object-fit: contain; }
+	h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
+	.price { font-size: 1.5rem; font-weight: 700; }
+	.btn { margin-top: 1rem; }
+	.note { margin-top: 1rem; color: var(--muted); font-size: 0.9375rem; }
+	@media (min-width: 820px) {
+		.layout { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+	}
+</style>

@@ -1,0 +1,2029 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"defaultLocale": "en",
+	"meta": {
+		"name": "%%SITE_NAME%%",
+		"description": "Repair shop site: services, products, promotions, contact form."
+	},
+	"settings": {
+		"title": "%%SITE_NAME%%",
+		"tagline": "%%TAGLINE%%"
+	},
+	"collections": [
+		{
+			"slug": "homepage",
+			"label": "Homepage",
+			"labelSingular": "Homepage",
+			"icon": "home",
+			"group": "Site",
+			"sortOrder": 1,
+			"routable": false,
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"description": "One entry with the slug `home`. Offers, services and products have their own sections; this holds the text around them.",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Internal title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "hero_heading",
+					"label": "Main heading",
+					"type": "string"
+				},
+				{
+					"slug": "hero_body",
+					"label": "Main text",
+					"type": "text"
+				},
+				{
+					"slug": "hero_image",
+					"label": "Background photo",
+					"type": "image",
+					"description": "Optional. Shown darkened behind the heading."
+				},
+				{
+					"slug": "primary_label",
+					"label": "Yellow button: text",
+					"type": "string"
+				},
+				{
+					"slug": "primary_url",
+					"label": "Yellow button: link",
+					"type": "string"
+				},
+				{
+					"slug": "secondary_label",
+					"label": "Second button: text",
+					"type": "string"
+				},
+				{
+					"slug": "secondary_url",
+					"label": "Second button: link",
+					"type": "string"
+				},
+				{
+					"slug": "picker_heading",
+					"label": "Services list heading",
+					"type": "string",
+					"description": "The list shows services with \"Show on homepage\" on."
+				},
+				{
+					"slug": "promotions_heading",
+					"label": "Offers heading",
+					"type": "string"
+				},
+				{
+					"slug": "products_heading",
+					"label": "Products heading",
+					"type": "string"
+				},
+				{
+					"slug": "steps_heading",
+					"label": "Steps heading",
+					"type": "string"
+				},
+				{
+					"slug": "steps",
+					"label": "Steps",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "title",
+								"label": "Title",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "text",
+								"label": "Text",
+								"type": "text"
+							}
+						]
+					}
+				},
+				{
+					"slug": "visit_heading",
+					"label": "Visit us heading",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"slug": "promotions",
+			"label": "Promotions",
+			"labelSingular": "Promotion",
+			"icon": "megaphone",
+			"group": "Shop",
+			"sortOrder": 2,
+			"routable": false,
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"description": "Offers on the homepage, or a strip across the top of every page.",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "active",
+					"label": "Switched on",
+					"type": "boolean",
+					"description": "Turn off to hide it without deleting it."
+				},
+				{
+					"slug": "placement",
+					"label": "Where it shows",
+					"type": "select",
+					"description": "card = homepage offers section, bar = strip at the top of every page.",
+					"defaultValue": "card",
+					"validation": {
+						"options": [
+							"card",
+							"bar"
+						]
+					}
+				},
+				{
+					"slug": "style",
+					"label": "Colour",
+					"type": "select",
+					"defaultValue": "accent",
+					"validation": {
+						"options": [
+							"accent",
+							"dark",
+							"light"
+						]
+					}
+				},
+				{
+					"slug": "badge",
+					"label": "Badge",
+					"type": "string",
+					"description": "Short label, e.g. \"Free\" or \"20% off\"."
+				},
+				{
+					"slug": "text",
+					"label": "Text",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "Image",
+					"type": "image"
+				},
+				{
+					"slug": "button_label",
+					"label": "Link text",
+					"type": "string"
+				},
+				{
+					"slug": "button_url",
+					"label": "Link address",
+					"type": "string",
+					"description": "e.g. /contact or https://..."
+				},
+				{
+					"slug": "starts_at",
+					"label": "Starts",
+					"type": "datetime",
+					"description": "Optional. Hidden before this date."
+				},
+				{
+					"slug": "ends_at",
+					"label": "Ends",
+					"type": "datetime",
+					"description": "Optional. Hidden from this date."
+				},
+				{
+					"slug": "sort_order",
+					"label": "Sort order",
+					"type": "integer",
+					"description": "Lower numbers show first."
+				}
+			]
+		},
+		{
+			"slug": "services",
+			"label": "Services",
+			"labelSingular": "Service",
+			"icon": "briefcase",
+			"group": "Shop",
+			"sortOrder": 3,
+			"supports": [
+				"drafts",
+				"revisions",
+				"search",
+				"seo"
+			],
+			"urlPattern": "/services/{slug}",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "group",
+					"label": "Section",
+					"type": "select",
+					"defaultValue": "repair",
+					"validation": {
+						"options": [
+							"repair",
+							"trade",
+							"accessory"
+						]
+					}
+				},
+				{
+					"slug": "icon",
+					"label": "Icon",
+					"type": "select",
+					"validation": {
+						"options": [
+							"phone",
+							"laptop",
+							"tv",
+							"swap",
+							"charger",
+							"remote",
+							"keyboard",
+							"water",
+							"shield",
+							"tool"
+						]
+					}
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "price_from",
+					"label": "Price",
+					"type": "string",
+					"description": "Free text, e.g. \"From £30\". Leave blank to hide."
+				},
+				{
+					"slug": "image",
+					"label": "Image",
+					"type": "image"
+				},
+				{
+					"slug": "content",
+					"label": "Details",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "includes_heading",
+					"label": "List heading",
+					"type": "string",
+					"description": "Leave blank for \"What we do\"."
+				},
+				{
+					"slug": "includes",
+					"label": "List",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "item",
+								"label": "Item",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "price",
+								"label": "Price",
+								"type": "string"
+							}
+						]
+					}
+				},
+				{
+					"slug": "link_label",
+					"label": "Extra button: text",
+					"type": "string"
+				},
+				{
+					"slug": "link_url",
+					"label": "Extra button: link",
+					"type": "string"
+				},
+				{
+					"slug": "on_homepage",
+					"label": "Show on homepage",
+					"type": "boolean"
+				},
+				{
+					"slug": "sort_order",
+					"label": "Sort order",
+					"type": "integer",
+					"description": "Lower numbers show first."
+				}
+			]
+		},
+		{
+			"slug": "products",
+			"label": "Products",
+			"labelSingular": "Product",
+			"icon": "shopping-bag",
+			"group": "Shop",
+			"sortOrder": 4,
+			"supports": [
+				"drafts",
+				"revisions",
+				"search",
+				"seo"
+			],
+			"urlPattern": "/shop/{slug}",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "image",
+					"label": "Photo",
+					"type": "image"
+				},
+				{
+					"slug": "icon",
+					"label": "Icon without a photo",
+					"type": "select",
+					"validation": {
+						"options": [
+							"phone",
+							"laptop",
+							"tv",
+							"swap",
+							"charger",
+							"remote",
+							"keyboard",
+							"water",
+							"shield",
+							"tool"
+						]
+					}
+				},
+				{
+					"slug": "price",
+					"label": "Price (%%CURRENCY%%)",
+					"type": "number",
+					"description": "Leave blank to show \"Ask for price\"."
+				},
+				{
+					"slug": "condition",
+					"label": "Condition",
+					"type": "select",
+					"validation": {
+						"options": [
+							"new",
+							"excellent",
+							"good",
+							"fair"
+						]
+					}
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "content",
+					"label": "Details",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "sold_out",
+					"label": "Sold out",
+					"type": "boolean"
+				},
+				{
+					"slug": "on_homepage",
+					"label": "Show on homepage",
+					"type": "boolean"
+				},
+				{
+					"slug": "sort_order",
+					"label": "Sort order",
+					"type": "integer",
+					"description": "Lower numbers show first."
+				}
+			]
+		},
+		{
+			"slug": "shop_details",
+			"label": "Shop details",
+			"labelSingular": "Shop details",
+			"icon": "store",
+			"group": "Shop",
+			"sortOrder": 1,
+			"routable": false,
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"description": "One entry with the slug `shop`: phone, address, opening hours, social links and who gets contact form emails.",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Internal title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "phone",
+					"label": "Phone",
+					"type": "string"
+				},
+				{
+					"slug": "whatsapp",
+					"label": "WhatsApp number",
+					"type": "string"
+				},
+				{
+					"slug": "email",
+					"label": "Email shown on the site",
+					"type": "string"
+				},
+				{
+					"slug": "notify_email",
+					"label": "Send messages to",
+					"type": "string",
+					"description": "Contact form messages are emailed here. Not shown on the site."
+				},
+				{
+					"slug": "address",
+					"label": "Address",
+					"type": "text",
+					"description": "One line per row."
+				},
+				{
+					"slug": "map_url",
+					"label": "Google Maps link",
+					"type": "url"
+				},
+				{
+					"slug": "opening_hours",
+					"label": "Opening hours",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "days",
+								"label": "Days",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "hours",
+								"label": "Hours",
+								"type": "string",
+								"required": true
+							}
+						]
+					}
+				},
+				{
+					"slug": "social_links",
+					"label": "Social links",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "network",
+								"label": "Network",
+								"type": "select",
+								"required": true,
+								"options": [
+									"facebook",
+									"instagram",
+									"tiktok",
+									"whatsapp",
+									"youtube",
+									"x",
+									"snapchat",
+									"linkedin"
+								]
+							},
+							{
+								"slug": "url",
+								"label": "Link",
+								"type": "url",
+								"required": true
+							}
+						]
+					}
+				},
+				{
+					"slug": "logo_dark",
+					"label": "Logo for dark backgrounds",
+					"type": "image",
+					"description": "Used in the footer. The main logo is under Settings."
+				}
+			]
+		},
+		{
+			"slug": "contact_messages",
+			"label": "Contact messages",
+			"labelSingular": "Contact message",
+			"icon": "mail",
+			"group": "Shop",
+			"sortOrder": 5,
+			"routable": false,
+			"supports": [
+				"search"
+			],
+			"description": "Sent through the contact form. Drafts by design: they are never public.",
+			"admin": {
+				"listColumns": [
+					"email",
+					"phone",
+					"topic",
+					"handled"
+				],
+				"quickCreate": false
+			},
+			"dateField": "createdAt",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Name",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "email",
+					"label": "Email",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "phone",
+					"label": "Phone",
+					"type": "string"
+				},
+				{
+					"slug": "topic",
+					"label": "About",
+					"type": "string"
+				},
+				{
+					"slug": "device",
+					"label": "Make and model",
+					"type": "string"
+				},
+				{
+					"slug": "message",
+					"label": "Message",
+					"type": "text",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "handled",
+					"label": "Handled",
+					"type": "boolean"
+				}
+			]
+		},
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"group": "Site",
+			"sortOrder": 2,
+			"supports": [
+				"drafts",
+				"revisions",
+				"search",
+				"seo"
+			],
+			"urlPattern": "/{slug}",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"searchable": true
+				}
+			]
+		},
+		{
+			"slug": "ui_strings",
+			"label": "Labels",
+			"labelSingular": "Label",
+			"icon": "languages",
+			"group": "Site",
+			"sortOrder": 3,
+			"routable": false,
+			"supports": [
+				"search"
+			],
+			"description": "Small text: buttons, form labels and messages.",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "key",
+					"label": "Key",
+					"type": "string",
+					"required": true,
+					"unique": true,
+					"searchable": true
+				},
+				{
+					"slug": "text",
+					"label": "Text",
+					"type": "text",
+					"required": true
+				}
+			]
+		}
+	],
+	"taxonomies": [
+		{
+			"name": "product_category",
+			"label": "Product categories",
+			"labelSingular": "Product category",
+			"hierarchical": true,
+			"collections": [
+				"products"
+			],
+			"terms": [
+				{
+					"slug": "phones",
+					"label": "Phones"
+				},
+				{
+					"slug": "phone-accessories",
+					"label": "Phone accessories"
+				},
+				{
+					"slug": "screen-protectors",
+					"label": "Screen protectors"
+				},
+				{
+					"slug": "tv-accessories",
+					"label": "TV accessories"
+				},
+				{
+					"slug": "laptop-accessories",
+					"label": "Laptop accessories"
+				}
+			]
+		}
+	],
+	"menus": [
+		{
+			"id": "primary",
+			"name": "primary",
+			"label": "Main menu",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Home",
+					"url": "/"
+				},
+				{
+					"type": "custom",
+					"label": "Services",
+					"url": "/services"
+				},
+				{
+					"type": "custom",
+					"label": "Shop",
+					"url": "/shop"
+				},
+				{
+					"type": "custom",
+					"label": "About",
+					"url": "/about"
+				},
+				{
+					"type": "custom",
+					"label": "Contact",
+					"url": "/contact"
+				}
+			]
+		},
+		{
+			"id": "footer",
+			"name": "footer",
+			"label": "Footer",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Services",
+					"url": "/services"
+				},
+				{
+					"type": "custom",
+					"label": "Shop",
+					"url": "/shop"
+				},
+				{
+					"type": "custom",
+					"label": "About",
+					"url": "/about"
+				},
+				{
+					"type": "custom",
+					"label": "Contact",
+					"url": "/contact"
+				},
+				{
+					"type": "custom",
+					"label": "Privacy",
+					"url": "/privacy"
+				}
+			]
+		}
+	],
+	"content": {
+		"homepage": [
+			{
+				"id": "home",
+				"slug": "home",
+				"status": "published",
+				"data": {
+					"title": "Homepage",
+					"hero_heading": "Broken phone? We fix it.",
+					"hero_body": "We repair phones, laptops and TVs, buy and sell phones, and stock the accessories to go with them.",
+					"primary_label": "Get a quote",
+					"primary_url": "/contact",
+					"secondary_label": "See our services",
+					"secondary_url": "/services",
+					"picker_heading": "What's broken?",
+					"promotions_heading": "Offers",
+					"products_heading": "In the shop",
+					"steps_heading": "How a repair works",
+					"steps": [
+						{
+							"title": "Tell us what happened",
+							"text": "Send a message, call, or walk in with the device."
+						},
+						{
+							"title": "Get a price",
+							"text": "We look at it and tell you what it needs and what it costs."
+						},
+						{
+							"title": "Pick it up",
+							"text": "We fix it, test it with you, and hand it back."
+						}
+					],
+					"visit_heading": "Visit the shop"
+				}
+			}
+		],
+		"promotions": [
+			{
+				"id": "sample-offer",
+				"slug": "sample-offer",
+				"status": "published",
+				"data": {
+					"title": "Free screen protector with a screen repair",
+					"active": true,
+					"placement": "card",
+					"style": "accent",
+					"badge": "Sample offer",
+					"text": "This is an example. Edit it, or switch it off, under Promotions in the admin.",
+					"button_label": "Ask about this offer",
+					"button_url": "/contact?about=Offer",
+					"sort_order": 1
+				}
+			},
+			{
+				"id": "sample-sell",
+				"slug": "sample-sell",
+				"status": "published",
+				"data": {
+					"title": "Got an old phone in a drawer?",
+					"active": true,
+					"placement": "card",
+					"style": "dark",
+					"text": "Sell it to us. Send the model and condition and we'll make you an offer.",
+					"button_label": "Sell your phone",
+					"button_url": "/services/buy-and-sell-phones",
+					"sort_order": 2
+				}
+			},
+			{
+				"id": "sample-bar",
+				"slug": "sample-bar",
+				"status": "published",
+				"data": {
+					"title": "Dropped it in water?",
+					"active": true,
+					"placement": "bar",
+					"style": "accent",
+					"text": "Switch it off, don't charge it.",
+					"button_label": "What to do next",
+					"button_url": "/services/water-damaged-phone-repairs",
+					"sort_order": 3
+				}
+			}
+		],
+		"services": [
+			{
+				"id": "svc-phone-repairs",
+				"slug": "phone-repairs",
+				"status": "published",
+				"data": {
+					"title": "Phone repairs",
+					"group": "repair",
+					"icon": "phone",
+					"summary": "Screens, batteries, charging ports, cameras and more.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Tell us the make and model and what happened, and we'll tell you what it needs."
+								}
+							]
+						}
+					],
+					"on_homepage": true,
+					"sort_order": 1,
+					"includes": [
+						{
+							"item": "Screen repair or replacement"
+						},
+						{
+							"item": "Battery replacement"
+						},
+						{
+							"item": "Charging port repair"
+						},
+						{
+							"item": "Camera repair"
+						},
+						{
+							"item": "Microphone and speaker repair"
+						},
+						{
+							"item": "Power button repair"
+						},
+						{
+							"item": "Case and back repair"
+						},
+						{
+							"item": "Software problems"
+						},
+						{
+							"item": "Dead phone repair"
+						},
+						{
+							"item": "Tablet repair"
+						},
+						{
+							"item": "Diagnostic scan"
+						},
+						{
+							"item": "Locked-out account help: iCloud, Google, Samsung, Huawei (proof of ownership needed)"
+						}
+					]
+				}
+			},
+			{
+				"id": "svc-water-damaged-phone-repairs",
+				"slug": "water-damaged-phone-repairs",
+				"status": "published",
+				"data": {
+					"title": "Water-damaged phone repairs",
+					"group": "repair",
+					"icon": "water",
+					"summary": "Dropped it in water? Switch it off and bring it in.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Turn the phone off, don't charge it, and get it to us as soon as you can. The sooner we open it, the better the chance of saving it."
+								}
+							]
+						}
+					],
+					"on_homepage": true,
+					"sort_order": 2
+				}
+			},
+			{
+				"id": "svc-laptop-repairs",
+				"slug": "laptop-repairs",
+				"status": "published",
+				"data": {
+					"title": "Laptop repairs",
+					"group": "repair",
+					"icon": "laptop",
+					"summary": "Screens, keyboards, batteries and slow machines.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Bring the laptop with its charger so we can test both."
+								}
+							]
+						}
+					],
+					"on_homepage": true,
+					"sort_order": 3
+				}
+			},
+			{
+				"id": "svc-tv-repairs",
+				"slug": "tv-repairs",
+				"status": "published",
+				"data": {
+					"title": "TV repairs",
+					"group": "repair",
+					"icon": "tv",
+					"summary": "No picture, no sound or won't turn on.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Send us the make, model and screen size before you bring it in."
+								}
+							]
+						}
+					],
+					"on_homepage": true,
+					"sort_order": 4
+				}
+			},
+			{
+				"id": "svc-buy-and-sell-phones",
+				"slug": "buy-and-sell-phones",
+				"status": "published",
+				"data": {
+					"title": "Buy and sell phones",
+					"group": "trade",
+					"icon": "swap",
+					"summary": "Buy a used phone, or sell us yours.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Selling? Send us the model, storage size and condition. Bring photo ID and make sure the phone is signed out of its account."
+								}
+							]
+						}
+					],
+					"on_homepage": true,
+					"sort_order": 5,
+					"link_label": "See phones for sale",
+					"link_url": "/shop/category/phones"
+				}
+			},
+			{
+				"id": "svc-screen-protectors",
+				"slug": "screen-protectors",
+				"status": "published",
+				"data": {
+					"title": "Screen protectors",
+					"group": "accessory",
+					"icon": "shield",
+					"summary": "Protection for your screen before the next drop.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Tell us your model and we'll find one that fits."
+								}
+							]
+						}
+					],
+					"on_homepage": false,
+					"sort_order": 6,
+					"link_label": "See screen protectors",
+					"link_url": "/shop/category/screen-protectors"
+				}
+			},
+			{
+				"id": "svc-phone-accessories",
+				"slug": "phone-accessories",
+				"status": "published",
+				"data": {
+					"title": "Phone accessories",
+					"group": "accessory",
+					"icon": "charger",
+					"summary": "Cases, chargers, cables and earphones.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Not sure what fits? Bring your phone in."
+								}
+							]
+						}
+					],
+					"on_homepage": false,
+					"sort_order": 7,
+					"link_label": "See phone accessories",
+					"link_url": "/shop/category/phone-accessories"
+				}
+			},
+			{
+				"id": "svc-tv-accessories",
+				"slug": "tv-accessories",
+				"status": "published",
+				"data": {
+					"title": "TV accessories",
+					"group": "accessory",
+					"icon": "remote",
+					"summary": "Remotes, brackets and cables.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Tell us the make and model of your TV."
+								}
+							]
+						}
+					],
+					"on_homepage": false,
+					"sort_order": 8,
+					"link_label": "See TV accessories",
+					"link_url": "/shop/category/tv-accessories"
+				}
+			},
+			{
+				"id": "svc-laptop-accessories",
+				"slug": "laptop-accessories",
+				"status": "published",
+				"data": {
+					"title": "Laptop accessories",
+					"group": "accessory",
+					"icon": "keyboard",
+					"summary": "Chargers, mice, keyboards and bags.",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Tell us the make and model of your laptop."
+								}
+							]
+						}
+					],
+					"on_homepage": false,
+					"sort_order": 9,
+					"link_label": "See laptop accessories",
+					"link_url": "/shop/category/laptop-accessories"
+				}
+			}
+		],
+		"products": [
+			{
+				"id": "prd-sample-phone",
+				"slug": "sample-phone",
+				"status": "published",
+				"data": {
+					"title": "Used phone, 128GB",
+					"icon": "phone",
+					"condition": "good",
+					"summary": "Sample product. Replace it with your own stock.",
+					"on_homepage": true,
+					"sort_order": 1
+				},
+				"taxonomies": {
+					"product_category": [
+						"phones"
+					]
+				}
+			},
+			{
+				"id": "prd-sample-screen-protector",
+				"slug": "sample-screen-protector",
+				"status": "published",
+				"data": {
+					"title": "Tempered glass screen protector",
+					"icon": "shield",
+					"condition": "new",
+					"summary": "Sample product. Replace it with your own stock.",
+					"on_homepage": true,
+					"sort_order": 2
+				},
+				"taxonomies": {
+					"product_category": [
+						"screen-protectors"
+					]
+				}
+			},
+			{
+				"id": "prd-sample-usb-c-charger",
+				"slug": "sample-usb-c-charger",
+				"status": "published",
+				"data": {
+					"title": "USB-C fast charger",
+					"icon": "charger",
+					"condition": "new",
+					"summary": "Sample product. Replace it with your own stock.",
+					"on_homepage": true,
+					"sort_order": 3
+				},
+				"taxonomies": {
+					"product_category": [
+						"phone-accessories"
+					]
+				}
+			},
+			{
+				"id": "prd-sample-tv-remote",
+				"slug": "sample-tv-remote",
+				"status": "published",
+				"data": {
+					"title": "Universal TV remote",
+					"icon": "remote",
+					"condition": "new",
+					"summary": "Sample product. Replace it with your own stock.",
+					"on_homepage": true,
+					"sort_order": 4
+				},
+				"taxonomies": {
+					"product_category": [
+						"tv-accessories"
+					]
+				}
+			},
+			{
+				"id": "prd-sample-laptop-charger",
+				"slug": "sample-laptop-charger",
+				"status": "published",
+				"data": {
+					"title": "Laptop charger",
+					"icon": "laptop",
+					"condition": "new",
+					"summary": "Sample product. Replace it with your own stock.",
+					"on_homepage": false,
+					"sort_order": 5
+				},
+				"taxonomies": {
+					"product_category": [
+						"laptop-accessories"
+					]
+				}
+			}
+		],
+		"shop_details": [
+			{
+				"id": "shop",
+				"slug": "shop",
+				"status": "published",
+				"data": {
+					"title": "Shop details",
+					"phone": "07700 900000",
+					"whatsapp": "07700 900000",
+					"email": "hello@example.com",
+					"notify_email": "%%CONTACT_TO%%",
+					"address": "1 Example Street\nYour town\nPostcode",
+					"map_url": "https://www.google.com/maps",
+					"opening_hours": [
+						{
+							"days": "Monday to Saturday",
+							"hours": "9:30am to 6pm"
+						},
+						{
+							"days": "Sunday",
+							"hours": "Closed"
+						}
+					],
+					"social_links": [
+						{
+							"network": "facebook",
+							"url": "https://www.facebook.com/"
+						},
+						{
+							"network": "instagram",
+							"url": "https://www.instagram.com/"
+						},
+						{
+							"network": "tiktok",
+							"url": "https://www.tiktok.com/"
+						}
+					]
+				}
+			}
+		],
+		"pages": [
+			{
+				"id": "about",
+				"slug": "about",
+				"status": "published",
+				"data": {
+					"title": "About us",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "%%SITE_NAME%% repairs phones, laptops and TVs, buys and sells phones, and sells accessories."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k1",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k1s",
+									"text": "Replace this text with your own story in the admin: who runs the shop, how long you have been open and what customers can expect."
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "contact",
+				"slug": "contact",
+				"status": "published",
+				"data": {
+					"title": "Contact us",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Tell us what's wrong and we'll get back to you with what it needs."
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "privacy",
+				"slug": "privacy",
+				"status": "published",
+				"data": {
+					"title": "Privacy",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "k0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k0s",
+									"text": "Draft: check this page with whoever runs the shop before the site goes live."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k1",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k1s",
+									"text": "What we collect"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k2",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k2s",
+									"text": "When you use the contact form we store your name, email address, message, and your phone number and device if you give them."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k3",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k3s",
+									"text": "Why"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k4",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k4s",
+									"text": "We use these details to answer you and to arrange repairs or sales you ask about. We do not use them for marketing or sell them."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k5",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k5s",
+									"text": "Where it is kept"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k6",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k6s",
+									"text": "Messages are stored in this website's database, hosted by Cloudflare, and emailed to the shop."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k7",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k7s",
+									"text": "Your rights"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"_key": "k8",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "k8s",
+									"text": "You can ask us for a copy of your details, or ask us to correct or delete them. Contact us using the details on the contact page."
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"ui_strings": [
+			{
+				"id": "ui-404-body",
+				"slug": "ui-404-body",
+				"status": "published",
+				"data": {
+					"title": "404.body",
+					"key": "404.body",
+					"text": "This page has moved or never existed."
+				}
+			},
+			{
+				"id": "ui-404-heading",
+				"slug": "ui-404-heading",
+				"status": "published",
+				"data": {
+					"title": "404.heading",
+					"key": "404.heading",
+					"text": "Page not found"
+				}
+			},
+			{
+				"id": "ui-404-home",
+				"slug": "ui-404-home",
+				"status": "published",
+				"data": {
+					"title": "404.home",
+					"key": "404.home",
+					"text": "Go to the homepage"
+				}
+			},
+			{
+				"id": "ui-condition-excellent",
+				"slug": "ui-condition-excellent",
+				"status": "published",
+				"data": {
+					"title": "condition.excellent",
+					"key": "condition.excellent",
+					"text": "Used, excellent"
+				}
+			},
+			{
+				"id": "ui-condition-fair",
+				"slug": "ui-condition-fair",
+				"status": "published",
+				"data": {
+					"title": "condition.fair",
+					"key": "condition.fair",
+					"text": "Used, fair"
+				}
+			},
+			{
+				"id": "ui-condition-good",
+				"slug": "ui-condition-good",
+				"status": "published",
+				"data": {
+					"title": "condition.good",
+					"key": "condition.good",
+					"text": "Used, good"
+				}
+			},
+			{
+				"id": "ui-condition-new",
+				"slug": "ui-condition-new",
+				"status": "published",
+				"data": {
+					"title": "condition.new",
+					"key": "condition.new",
+					"text": "New"
+				}
+			},
+			{
+				"id": "ui-contact-device",
+				"slug": "ui-contact-device",
+				"status": "published",
+				"data": {
+					"title": "contact.device",
+					"key": "contact.device",
+					"text": "Make and model (optional)"
+				}
+			},
+			{
+				"id": "ui-contact-email",
+				"slug": "ui-contact-email",
+				"status": "published",
+				"data": {
+					"title": "contact.email",
+					"key": "contact.email",
+					"text": "Email"
+				}
+			},
+			{
+				"id": "ui-contact-error",
+				"slug": "ui-contact-error",
+				"status": "published",
+				"data": {
+					"title": "contact.error",
+					"key": "contact.error",
+					"text": "Your message wasn't sent. Check the form and try again, or call us."
+				}
+			},
+			{
+				"id": "ui-contact-follow",
+				"slug": "ui-contact-follow",
+				"status": "published",
+				"data": {
+					"title": "contact.follow",
+					"key": "contact.follow",
+					"text": "Follow us"
+				}
+			},
+			{
+				"id": "ui-contact-form-heading",
+				"slug": "ui-contact-form-heading",
+				"status": "published",
+				"data": {
+					"title": "contact.form_heading",
+					"key": "contact.form_heading",
+					"text": "Send us a message"
+				}
+			},
+			{
+				"id": "ui-contact-message",
+				"slug": "ui-contact-message",
+				"status": "published",
+				"data": {
+					"title": "contact.message",
+					"key": "contact.message",
+					"text": "Message"
+				}
+			},
+			{
+				"id": "ui-contact-name",
+				"slug": "ui-contact-name",
+				"status": "published",
+				"data": {
+					"title": "contact.name",
+					"key": "contact.name",
+					"text": "Your name"
+				}
+			},
+			{
+				"id": "ui-contact-phone",
+				"slug": "ui-contact-phone",
+				"status": "published",
+				"data": {
+					"title": "contact.phone",
+					"key": "contact.phone",
+					"text": "Phone (optional)"
+				}
+			},
+			{
+				"id": "ui-contact-privacy",
+				"slug": "ui-contact-privacy",
+				"status": "published",
+				"data": {
+					"title": "contact.privacy",
+					"key": "contact.privacy",
+					"text": "We only use your details to answer your message."
+				}
+			},
+			{
+				"id": "ui-contact-privacy-link",
+				"slug": "ui-contact-privacy-link",
+				"status": "published",
+				"data": {
+					"title": "contact.privacy_link",
+					"key": "contact.privacy_link",
+					"text": "Privacy"
+				}
+			},
+			{
+				"id": "ui-contact-rate-limited",
+				"slug": "ui-contact-rate-limited",
+				"status": "published",
+				"data": {
+					"title": "contact.rate_limited",
+					"key": "contact.rate_limited",
+					"text": "You've sent several messages already. Try again in an hour, or call us."
+				}
+			},
+			{
+				"id": "ui-contact-submit",
+				"slug": "ui-contact-submit",
+				"status": "published",
+				"data": {
+					"title": "contact.submit",
+					"key": "contact.submit",
+					"text": "Send message"
+				}
+			},
+			{
+				"id": "ui-contact-success",
+				"slug": "ui-contact-success",
+				"status": "published",
+				"data": {
+					"title": "contact.success",
+					"key": "contact.success",
+					"text": "Thanks, we've got your message. We'll get back to you soon."
+				}
+			},
+			{
+				"id": "ui-contact-topic",
+				"slug": "ui-contact-topic",
+				"status": "published",
+				"data": {
+					"title": "contact.topic",
+					"key": "contact.topic",
+					"text": "What's it about?"
+				}
+			},
+			{
+				"id": "ui-contact-topic-choose",
+				"slug": "ui-contact-topic-choose",
+				"status": "published",
+				"data": {
+					"title": "contact.topic_choose",
+					"key": "contact.topic_choose",
+					"text": "Choose one"
+				}
+			},
+			{
+				"id": "ui-contact-topic-other",
+				"slug": "ui-contact-topic-other",
+				"status": "published",
+				"data": {
+					"title": "contact.topic_other",
+					"key": "contact.topic_other",
+					"text": "Something else"
+				}
+			},
+			{
+				"id": "ui-footer-credit",
+				"slug": "ui-footer-credit",
+				"status": "published",
+				"data": {
+					"title": "footer.credit",
+					"key": "footer.credit",
+					"text": "%%CREDIT%%"
+				}
+			},
+			{
+				"id": "ui-footer-nav",
+				"slug": "ui-footer-nav",
+				"status": "published",
+				"data": {
+					"title": "footer.nav",
+					"key": "footer.nav",
+					"text": "Footer"
+				}
+			},
+			{
+				"id": "ui-home-all-products",
+				"slug": "ui-home-all-products",
+				"status": "published",
+				"data": {
+					"title": "home.all_products",
+					"key": "home.all_products",
+					"text": "See everything in the shop"
+				}
+			},
+			{
+				"id": "ui-home-all-services",
+				"slug": "ui-home-all-services",
+				"status": "published",
+				"data": {
+					"title": "home.all_services",
+					"key": "home.all_services",
+					"text": "See all services"
+				}
+			},
+			{
+				"id": "ui-info-address",
+				"slug": "ui-info-address",
+				"status": "published",
+				"data": {
+					"title": "info.address",
+					"key": "info.address",
+					"text": "Find us"
+				}
+			},
+			{
+				"id": "ui-info-contact",
+				"slug": "ui-info-contact",
+				"status": "published",
+				"data": {
+					"title": "info.contact",
+					"key": "info.contact",
+					"text": "Call or message"
+				}
+			},
+			{
+				"id": "ui-info-directions",
+				"slug": "ui-info-directions",
+				"status": "published",
+				"data": {
+					"title": "info.directions",
+					"key": "info.directions",
+					"text": "Get directions"
+				}
+			},
+			{
+				"id": "ui-info-hours",
+				"slug": "ui-info-hours",
+				"status": "published",
+				"data": {
+					"title": "info.hours",
+					"key": "info.hours",
+					"text": "Opening hours"
+				}
+			},
+			{
+				"id": "ui-info-whatsapp",
+				"slug": "ui-info-whatsapp",
+				"status": "published",
+				"data": {
+					"title": "info.whatsapp",
+					"key": "info.whatsapp",
+					"text": "Message us on WhatsApp"
+				}
+			},
+			{
+				"id": "ui-nav-call",
+				"slug": "ui-nav-call",
+				"status": "published",
+				"data": {
+					"title": "nav.call",
+					"key": "nav.call",
+					"text": "Call"
+				}
+			},
+			{
+				"id": "ui-nav-menu",
+				"slug": "ui-nav-menu",
+				"status": "published",
+				"data": {
+					"title": "nav.menu",
+					"key": "nav.menu",
+					"text": "Menu"
+				}
+			},
+			{
+				"id": "ui-nav-skip",
+				"slug": "ui-nav-skip",
+				"status": "published",
+				"data": {
+					"title": "nav.skip",
+					"key": "nav.skip",
+					"text": "Skip to content"
+				}
+			},
+			{
+				"id": "ui-promo-ends",
+				"slug": "ui-promo-ends",
+				"status": "published",
+				"data": {
+					"title": "promo.ends",
+					"key": "promo.ends",
+					"text": "Offer ends"
+				}
+			},
+			{
+				"id": "ui-services-back",
+				"slug": "ui-services-back",
+				"status": "published",
+				"data": {
+					"title": "services.back",
+					"key": "services.back",
+					"text": "All services"
+				}
+			},
+			{
+				"id": "ui-services-enquire",
+				"slug": "ui-services-enquire",
+				"status": "published",
+				"data": {
+					"title": "services.enquire",
+					"key": "services.enquire",
+					"text": "Ask about this"
+				}
+			},
+			{
+				"id": "ui-services-group-accessory",
+				"slug": "ui-services-group-accessory",
+				"status": "published",
+				"data": {
+					"title": "services.group_accessory",
+					"key": "services.group_accessory",
+					"text": "Accessories"
+				}
+			},
+			{
+				"id": "ui-services-group-repair",
+				"slug": "ui-services-group-repair",
+				"status": "published",
+				"data": {
+					"title": "services.group_repair",
+					"key": "services.group_repair",
+					"text": "Repairs"
+				}
+			},
+			{
+				"id": "ui-services-group-trade",
+				"slug": "ui-services-group-trade",
+				"status": "published",
+				"data": {
+					"title": "services.group_trade",
+					"key": "services.group_trade",
+					"text": "Buy and sell"
+				}
+			},
+			{
+				"id": "ui-services-heading",
+				"slug": "ui-services-heading",
+				"status": "published",
+				"data": {
+					"title": "services.heading",
+					"key": "services.heading",
+					"text": "Services"
+				}
+			},
+			{
+				"id": "ui-services-includes",
+				"slug": "ui-services-includes",
+				"status": "published",
+				"data": {
+					"title": "services.includes",
+					"key": "services.includes",
+					"text": "What we do"
+				}
+			},
+			{
+				"id": "ui-services-intro",
+				"slug": "ui-services-intro",
+				"status": "published",
+				"data": {
+					"title": "services.intro",
+					"key": "services.intro",
+					"text": "Repairs for phones, laptops and TVs, plus the accessories that go with them."
+				}
+			},
+			{
+				"id": "ui-shop-all",
+				"slug": "ui-shop-all",
+				"status": "published",
+				"data": {
+					"title": "shop.all",
+					"key": "shop.all",
+					"text": "Everything"
+				}
+			},
+			{
+				"id": "ui-shop-ask-price",
+				"slug": "ui-shop-ask-price",
+				"status": "published",
+				"data": {
+					"title": "shop.ask_price",
+					"key": "shop.ask_price",
+					"text": "Ask for price"
+				}
+			},
+			{
+				"id": "ui-shop-back",
+				"slug": "ui-shop-back",
+				"status": "published",
+				"data": {
+					"title": "shop.back",
+					"key": "shop.back",
+					"text": "Back to the shop"
+				}
+			},
+			{
+				"id": "ui-shop-categories",
+				"slug": "ui-shop-categories",
+				"status": "published",
+				"data": {
+					"title": "shop.categories",
+					"key": "shop.categories",
+					"text": "Categories"
+				}
+			},
+			{
+				"id": "ui-shop-condition",
+				"slug": "ui-shop-condition",
+				"status": "published",
+				"data": {
+					"title": "shop.condition",
+					"key": "shop.condition",
+					"text": "Condition:"
+				}
+			},
+			{
+				"id": "ui-shop-empty",
+				"slug": "ui-shop-empty",
+				"status": "published",
+				"data": {
+					"title": "shop.empty",
+					"key": "shop.empty",
+					"text": "Nothing listed here right now. Contact us and we'll tell you what's in the shop."
+				}
+			},
+			{
+				"id": "ui-shop-empty-link",
+				"slug": "ui-shop-empty-link",
+				"status": "published",
+				"data": {
+					"title": "shop.empty_link",
+					"key": "shop.empty_link",
+					"text": "Contact us"
+				}
+			},
+			{
+				"id": "ui-shop-enquire",
+				"slug": "ui-shop-enquire",
+				"status": "published",
+				"data": {
+					"title": "shop.enquire",
+					"key": "shop.enquire",
+					"text": "Ask about this"
+				}
+			},
+			{
+				"id": "ui-shop-heading",
+				"slug": "ui-shop-heading",
+				"status": "published",
+				"data": {
+					"title": "shop.heading",
+					"key": "shop.heading",
+					"text": "Shop"
+				}
+			},
+			{
+				"id": "ui-shop-intro",
+				"slug": "ui-shop-intro",
+				"status": "published",
+				"data": {
+					"title": "shop.intro",
+					"key": "shop.intro",
+					"text": "Phones and accessories you can pick up in the shop."
+				}
+			},
+			{
+				"id": "ui-shop-note",
+				"slug": "ui-shop-note",
+				"status": "published",
+				"data": {
+					"title": "shop.note",
+					"key": "shop.note",
+					"text": "We don't take payment online. Send us a message or visit the shop to buy."
+				}
+			},
+			{
+				"id": "ui-shop-sold-out",
+				"slug": "ui-shop-sold-out",
+				"status": "published",
+				"data": {
+					"title": "shop.sold_out",
+					"key": "shop.sold_out",
+					"text": "Sold out"
+				}
+			}
+		]
+	}
+}

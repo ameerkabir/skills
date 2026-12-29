@@ -40,6 +40,10 @@ Each one has cost real debugging time. Check the matching entry before you dig.
 - **The CI content token needs `content:read`/`content:write`.** A schema-only token fails `sync-content.mjs`.
 
 ## Dev loop
+- **The 1.8 scaffold has `cloudflare.config.ts` and `cf deploy --prebuilt`, not `wrangler.jsonc`.** The bindings are the same: `bindings.sendEmail()`, `bindings.text()`, `domains: [...]`. The first deploy creates D1 and R2 by name.
+- **`setup/dev-bypass` can return 500 once on a fresh 1.8 database** ("Seeded Media Usage indexing failed"). It races with the first request's auto-seed; the next call succeeds. The shop variant's `dev-up.ts` retries.
+- **`where` on a boolean field isn't typed for numbers.** Filter `!!entry.data.flag` after the query.
+- **`fontProviders.google()` needs network at build time.** `fontProviders.local()` with an `@fontsource-variable/*` package doesn't.
 - **Astro 7 `pnpm dev` is a daemon.** Use `npx astro dev logs` and `npx astro dev stop`.
 - **The forms rate-limit 5/hour per IP.** Test runs exceed that, so the plugin's `rateLimit` option is on only when `NODE_ENV` is `production`.
 - **Native plugins load once.** Restart the dev server after editing `plugins/*`, or the old route code keeps running.

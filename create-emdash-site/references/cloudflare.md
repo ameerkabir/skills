@@ -1,5 +1,7 @@
 # Cloudflare: resources, secrets, first deploy
 
+For a scaffold with `cloudflare.config.ts` (EmDash 1.8+, the shop variant), the first `pnpm run deploy` creates the D1 database and R2 bucket, so skip those two commands and ignore the `wrangler.jsonc` edits below.
+
 These go in board issues for the user to run. Fill in this site's names.
 
 ```bash

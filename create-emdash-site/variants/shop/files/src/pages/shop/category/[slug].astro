@@ -1,0 +1,21 @@
+---
+import { decodeSlug, getTerm } from "emdash";
+import ProductList from "../../../components/ProductList.astro";
+import Base from "../../../layouts/Base.astro";
+import { getUiStrings } from "../../../utils/ui-strings";
+
+const slug = decodeSlug(Astro.params.slug);
+const term = slug ? await getTerm("product_category", slug) : null;
+if (!term) {
+	return Astro.rewrite("/404");
+}
+const t = await getUiStrings();
+---
+
+<Base title={term.label} description={term.description}>
+	<div class="wrap page">
+		<h1>{term.label}</h1>
+		{term.description && <p class="lead">{term.description}</p>}
+		<ProductList t={t} category={term.slug} />
+	</div>
+</Base>

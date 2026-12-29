@@ -1,6 +1,6 @@
 ---
 name: create-emdash-site
-description: Scaffold a new EmDash CMS site on the latest release from a variant (community: bilingual en/ar home, about, services, news, contact, member registration), then set up its GitHub repo, CI/CD and project board.
+description: Scaffold a new EmDash CMS site on the latest release from a variant (community: bilingual en/ar home, about, services, news, contact, member registration; shop: English repair or retail shop with services, products, promotions, contact), then set up its GitHub repo, CI/CD and project board.
 disable-model-invocation: true
 ---
 
@@ -8,11 +8,11 @@ disable-model-invocation: true
 
 You build a new site in five moves: interview → scaffold → overlay → adapt → ship. A **variant** is a folder under `variants/` with a `VARIANT.md` (its brief tokens, pages, config edits and acceptance) and a `files/` overlay. This skill's own directory is `SKILL_DIR` below.
 
-Variants: `community`. When the user asks for something no variant covers, start from the nearest one and say which.
+Variants: `community` (bilingual community organisation), `shop` (English repair or retail shop). When the user asks for something no variant covers, start from the nearest one and say which.
 
 ## 1. Interview
 
-Read `SKILL_DIR/variants/<variant>/VARIANT.md` first, then ask with AskUserQuestion. Offer defaults; batch up to four questions per call:
+Read `SKILL_DIR/variants/<variant>/VARIANT.md` first, then ask with AskUserQuestion. Offer defaults; batch up to four questions per call. Skip what the variant has no token for (the shop variant has no Arabic text or member form):
 
 - variant, project directory/name (kebab-case: it becomes the Worker, D1 and repo name)
 - organisation name and tagline, in English **and** Arabic
@@ -33,6 +33,8 @@ Check the domain with `dig +short NS <DOMAIN>`. If it prints nothing, the name i
 ```bash
 npm create emdash@latest <dir> -- --template cloudflare:starter --pm pnpm --yes
 ```
+
+If the template tarball is blocked (403 from `api.github.com/.../tarball`), run `git clone --depth 1 https://github.com/emdash-cms/templates`, copy `starter-cloudflare/` to `<dir>`, write `EMDASH_ENCRYPTION_KEY` to `.env`, and run `pnpm install`.
 
 Record the installed `emdash` version from `<dir>/node_modules/emdash/package.json` as the `EMDASH_VERSION` token. If its major or minor is above VARIANT.md's baseline, `search_docs` each API the overlay leans on and note any breaking change before you continue:
 - i18n routing

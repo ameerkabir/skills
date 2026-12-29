@@ -1,0 +1,16 @@
+---
+import ProductList from "../../components/ProductList.astro";
+import Base from "../../layouts/Base.astro";
+import { getUiStrings } from "../../utils/ui-strings";
+
+const t = await getUiStrings();
+const title = t["shop.heading"] ?? "Shop";
+---
+
+<Base title={title} description={t["shop.intro"]}>
+	<div class="wrap page">
+		<h1>{title}</h1>
+		{t["shop.intro"] && <p class="lead">{t["shop.intro"]}</p>}
+		<ProductList t={t} />
+	</div>
+</Base>
